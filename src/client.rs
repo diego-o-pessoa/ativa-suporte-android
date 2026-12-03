@@ -4696,8 +4696,12 @@ pub async fn handle_hash(
     // last password
     let mut password = lc.read().unwrap().password.clone();
     // preset password
-    if password.is_empty() {
-        if !password_preset.is_empty() {
+    // Ativa: a senha da sessao (vinda do GLPI) vale mais que a ultima usada.
+    // Ao reconectar depois que o usuario sai da conta do Windows, o computador
+    // pode mandar outro "salt"; a ultima senha (ja com o salt antigo) seria
+    // recusada e o RustDesk pediria a senha. Recalcular com o salt novo reconecta sozinho.
+    if !password_preset.is_empty() {
+        {
             let mut hasher = Sha256::new();
             hasher.update(password_preset);
             hasher.update(&hash.salt);
